@@ -60,7 +60,7 @@ def read_squad(
         
         try:
             # Fallback to HuggingFace datasets
-            dataset = datasets.load_dataset("squad_v2", split="validation")
+            dataset = datasets.load_dataset("rajpurkar/squad_v2", split="validation")
             
             # Convert HuggingFace dataset to expected format
             # HF format: {'context': str, 'answers': {'text': [...], 'answer_start': [...]}}
@@ -142,7 +142,7 @@ def read_hotpotqa(
         
         try:
             # Fallback to HuggingFace datasets
-            dataset = datasets.load_dataset("hotpot_qa", "distractor", split="validation")
+            dataset = datasets.load_dataset("hotpotqa/hotpot_qa", "distractor", split="validation")
             
             # Convert HuggingFace dataset to expected format
             data = []

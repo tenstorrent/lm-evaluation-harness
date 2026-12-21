@@ -134,7 +134,7 @@ async def get_essays() -> Dict[str, str]:
             
             # Try to find a suitable text dataset for long-form content
             # Using a well-known dataset that should work in CI environments
-            dataset = datasets.load_dataset("wikitext", "wikitext-103-v1", split="train")
+            dataset = datasets.load_dataset("Salesforce/wikitext", "wikitext-103-v1", split="train")
             
             # Take a reasonable subset and combine into essay-like format
             texts = []

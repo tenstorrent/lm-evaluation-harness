@@ -555,10 +555,38 @@ def numeric_equal(prediction: float, reference: float):
     return isclose(reference, prediction, rel_tol=1e-4)
 
 
+# parse_expr and sympify run eval() on their text, and the model writes that text. They get only plain math: numbers,
+# + - * / ^ ( ) , = and names that are one letter (an optional number after it) or one of _MATH_NAMES. Any other text
+# goes to the LaTeX parsers only.
+_MATH_NAMES = {
+    'sqrt', 'pi', 'oo', 'exp', 'log', 'ln', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'asin', 'acos', 'atan',
+    'sinh', 'cosh', 'tanh', 'Abs', 'factorial', 'binomial', 'floor', 'ceiling',
+}
+
+
+_MATH_TOKEN = re.compile(r'\s+|\d+\.?\d*|\.\d+|([A-Za-z][A-Za-z0-9]*)|[-+*/^(),=]')
+
+
+def _is_plain_math(s):
+    # One token at a time: a single pattern over the whole text backtracks for a time that grows exponentially.
+    pos = 0
+    while pos < len(s):
+        token = _MATH_TOKEN.match(s, pos)
+        if token is None:
+            return False
+        name = token.group(1)
+        if name and not (re.fullmatch(r'[A-Za-z]\d*', name) or name in _MATH_NAMES):
+            return False
+        pos = token.end()
+    return True
+
+
 def symbolic_equal(a, b):
 
     def _parse(s):
         for f in [parse_latex, parse_expr, latex2sympy]:
+            if f is parse_expr and not _is_plain_math(s):
+                continue
             try:
                 return f(s.replace('\\\\', '\\'))
             except Exception:
@@ -592,8 +620,9 @@ def symbolic_equal(a, b):
     except Exception:
         pass
 
+    # N() hands a string that no parser took to sympify, which runs eval() on it.
     try:
-        if numeric_equal(float(N(a)), float(N(b))):
+        if not isinstance(a, str) and not isinstance(b, str) and numeric_equal(float(N(a)), float(N(b))):
             return True
     except Exception:
         pass

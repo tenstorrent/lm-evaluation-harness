@@ -274,6 +274,29 @@ def test_local_completionsapi_remote_tokenizer_unauthenticated(monkeypatch):
     assert captured["auth_token"] is None
 
 
+@pytest.mark.parametrize(
+    "until, eos, expected",
+    [
+        ([], None, None),
+        ([], "<eos>", ["<eos>"]),
+        (["a", "b", "c", "d", "e"], None, ["a", "b", "c", "d"]),
+    ],
+)
+def test_local_chat_stop_sequences(until, eos, expected):
+    from lm_eval.models.openai_completions import LocalChatCompletion
+
+    api = LocalChatCompletion(base_url="http://localhost:8000", model="test")
+    payload = api._create_payload(
+        messages=[{"role": "user", "content": "Hello"}],
+        gen_kwargs={"until": until},
+        eos=eos,
+    )
+    if expected is None:
+        assert "stop" not in payload
+    else:
+        assert payload["stop"] == expected
+
+
 def test_localchatcompletion_remote_tokenizer_authenticated(monkeypatch):
     captured = {}
 

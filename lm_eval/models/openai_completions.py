@@ -195,14 +195,13 @@ class LocalChatCompletion(LocalCompletionsAPI):
             max_tokens = gen_kwargs.pop("max_gen_toks", self._max_gen_toks)
         temperature = gen_kwargs.pop("temperature", 0)
         stop = handle_stop_sequences(gen_kwargs.pop("until", None), eos)
-        if not isinstance(stop, (list, tuple)):
-            stop = [stop]
         return {
             "messages": messages,
             "model": self.model,
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "stop": stop[:4],
+            # Some chat servers reject an empty stop array.
+            **({"stop": stop[:4]} if stop else {}),
             "seed": seed,
             **gen_kwargs,
         }
